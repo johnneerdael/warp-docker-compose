@@ -1,0 +1,24 @@
+services:
+  warp:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: warp
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${HTTP_PORT:-1080}:${HTTP_PORT:-1080}"
+      - "${SOCKS_PORT:-1081}:${SOCKS_PORT:-1081}"
+    volumes:
+      - warp_data:/var/lib/cloudflare-warp
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    device_cgroup_rules:
+      - 'c 10:200 rwm'
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+
+volumes:
+  warp_data:
